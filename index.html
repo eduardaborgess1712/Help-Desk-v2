@@ -1,69 +1,147 @@
-<!DOCTYPE html>
-<html lang="pt-br">
 
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Help Desk Escolar - Abrir Chamado</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="description" content="Sistema escolar para abertura e acompanhamento de chamados de suporte.">
+    <title>Help Desk Escolar | Abrir chamado</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
     <header class="topo">
-        <div class="topo">
-            <span class="topo-conteudo">Help Desk Escolar</span>
-            <nav class="topo-nav">
-                <a href="index.html" class="ativo">Abrir Chamado</a>
+        <div class="topo-conteudo">
+            <a class="topo-marca" href="index.html">Help Desk <span>Escolar</span></a>
+
+            <nav class="topo-nav" aria-label="Navegação principal">
+                <a href="index.html" class="ativo">Abrir chamado</a>
                 <a href="chamados.html">Ver chamados</a>
             </nav>
+
+            <div class="perfil-controle">
+                <label for="perfil-ativo">Perfil ativo</label>
+                <select id="perfil-ativo">
+                    <option value="Aluno">Aluno</option>
+                    <option value="Professor">Professor</option>
+                    <option value="Gestão">Gestão</option>
+                </select>
+            </div>
         </div>
     </header>
 
     <main class="conteudo">
-        <div class="cartao">
+        <section class="cartao">
+            <div class="eyebrow">SUPORTE E TECNOLOGIA</div>
             <h1>Abrir novo chamado</h1>
-            <p class="subtitulo">Descreva o problema encontrado na escola. A equipe responsável vai analisar e atualizar
-                o status.</p>
+            <p class="subtitulo">
+                Descreva o problema encontrado na escola.
+                A equipe responsável poderá acompanhar e atualizar o atendimento.
+            </p>
 
             <form id="form-chamado" novalidate>
                 <div class="campo">
-                    <label for="setor">Nome do solicitante</label>
-                    <input type="text" id="setor" name="setor" placeholder="EX: Sala 12, Laboratório 2, Secretaria"
-                        required />
+                    <label for="nome">Nome do solicitante</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Ex.: João Silva"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="campo-duplo">
+                    <div class="campo">
+                        <label for="setor">Setor / Local</label>
+                        <input
+                            type="text"
+                            id="setor"
+                            name="setor"
+                            placeholder="Ex.: Sala 12, Laboratório 2"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="categoria">Categoria</label>
+                        <select id="categoria" name="categoria" required>
+                            <option value="">Selecione</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software">Software</option>
+                            <option value="Rede / Internet">Rede / Internet</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="campo">
                     <label for="prioridade">Prioridade</label>
                     <select id="prioridade" name="prioridade" required>
-                        <option value="" disable selected>Selecione</option>
+                        <option value="">Selecione</option>
                         <option value="Baixa">Baixa</option>
                         <option value="Média">Média</option>
                         <option value="Alta">Alta</option>
                     </select>
                 </div>
+
                 <div class="campo">
                     <label for="descricao">Descrição do problema</label>
-                    <textarea id="descricao" name="descricao" row="4"
-                        placeholder="explique com detalhes o que está acontecendo" required></textarea>
-
-
+                    <textarea
+                        id="descricao"
+                        name="descricao"
+                        rows="5"
+                        placeholder="Explique com detalhes o que está acontecendo."
+                        required
+                    ></textarea>
                 </div>
 
-                <button type="submit" class="botao principal">Registrar chamado</button>
-                <P id="mensagem-status" class="mensagem-status" role="status" aria-live="polite"></P>
+                <div class="campo">
+                    <label for="anexo">
+                        Anexo <span class="texto-opcional">(opcional)</span>
+                    </label>
+                    <input
+                        type="file"
+                        id="anexo"
+                        name="anexo"
+                        accept="image/png,image/jpeg,image/webp,application/pdf"
+                    >
+                    <small class="ajuda">
+                        PNG, JPG, WEBP ou PDF. Tamanho máximo: 1 MB.
+                    </small>
+                    <p id="anexo-info" class="ajuda" aria-live="polite"></p>
+                </div>
 
+                <button type="submit" class="botao-principal">
+                    Registrar chamado
+                </button>
 
+                <p
+                    id="mensagem-status"
+                    class="mensagem-status"
+                    role="status"
+                    aria-live="polite"
+                ></p>
             </form>
-        </div>
+        </section>
     </main>
 
-
-
-    <script scr="storage.js"></script>
-    <script scr="app.js"></script>
-
-
-
+    <footer class="rodape-site">
+        Help Desk Escolar <span>•</span> Projeto 2
+    </footer>
+    <script src="storage.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker
+                    .register("./sw.js")
+                    .catch(erro => console.warn("Service Worker:", erro));
+            });
+        }
+    </script>
 </body>
-
 </html>

@@ -1,83 +1,196 @@
+
 /**
  * app.js
- * Camada de interface - tela de cadastro
- * (index.html)
- * 
- * Responsavel por capturar os dados do formulario e repassar para a camada de persistencia (storage.js)
+ * Formulário de abertura de chamados.
  */
 
-const formChamado = document.getElementById("form-chamado");
-const mensagemStatus = document.getElementById("mensagem-status");
+document.addEventListener("DOMContentLoaded", () => {
+    inicializarSeletorPerfil();
 
-formChamado.addEventListener("submit", function (evento) {
-    evento.preventDefault();
-    //impede o navegador de recarregar a pagina
+    const form = document.getElementById("form-chamado");
+    const mensagem = document.getElementById("mensagem-status");
+    const inputAnexo = document.getElementById("anexo");
+    const infoAnexo = document.getElementById("anexo-info");
 
-    const dadosChamados = {
-        nome: document.getElementById("nome").value.trim(),
+    const LIMITE_ANEXO = 1 * 1024 * 1024;
 
-        setor: document.getElementById("setor").value.trim(),
+    const TIPOS_PERMITIDOS = [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "application/pdf"
+    ];
 
-        categoria: document.getElementById("categoria").value,
+    // ==============================
+    // VALIDAÇÃO DO ANEXO
+    // ==============================
 
-        prioridade: document.getElementById("prioridade").value,
+    inputAnexo?.addEventListener("change", () => {
+        const arquivo = inputAnexo.files?.[0];
 
-        descricao: document.getElementById("descricao").value.trim(),
-    };
+        if (!arquivo) {
+            limparInformacaoAnexo();
+            return;
+        }
 
-    if (!validarDadosChamado(dadosChamados)) {
-        exibirMensagem("Preencha todos os campos antes de enviar.", "Erro");
-        return;
+        const erro = validarAnexo(arquivo);
+
+        if (erro) {
+            inputAnexo.value = "";
+            exibirInformacaoAnexo(erro, "erro");
+            return;
+        }
+
+        const tamanhoKB = (arquivo.size / 1024).toFixed(0);
+
+        exibirInformacaoAnexo(
+            `${arquivo.name} • ${tamanhoKB} KB`,
+            "sucesso"
+        );
+    });
+
+    // ==============================
+    // ENVIO DO FORMULÁRIO
+    // ==============================
+
+    form?.addEventListener("submit", async evento => {
+        evento.preventDefault();
+
+        const dados = {
+            nome: obterValor("nome"),
+            setor: obterValor("setor"),
+            categoria: obterValor("categoria"),
+            prioridade: obterValor("prioridade"),
+            descricao: obterValor("descricao")
+        };
+
+        if (!validarCampos(dados)) {
+            exibirMensagem(
+                "Preencha todos os campos obrigatórios.",
+                "erro"
+            );
+            return;
+        }
+
+        const botaoEnviar = form.querySelector(
+            'button[type="submit"]'
+        );
+
+        try {
+            if (botaoEnviar) {
+                botaoEnviar.disabled = true;
+                botaoEnviar.textContent = "Registrando...";
+            }
+
+            const arquivo = inputAnexo?.files?.[0];
+
+            if (arquivo) {
+                const erroAnexo = validarAnexo(arquivo);
+
+                if (erroAnexo) {
+                    throw new Error(erroAnexo);
+                }
+
+                dados.anexo = await converterArquivoBase64(arquivo);
+            }
+
+            const chamado = salvarChamado(dados);
+
+            exibirMensagem(
+                `Chamado #${chamado.id} registrado com sucesso!`,
+                "sucesso"
+            );
+
+            form.reset();
+            limparInformacaoAnexo();
+
+        } catch (erro) {
+            console.error("Erro ao registrar chamado:", erro);
+
+            exibirMensagem(
+                erro.message || "Não foi possível registrar o chamado.",
+                "erro"
+            );
+
+        } finally {
+            if (botaoEnviar) {
+                botaoEnviar.disabled = false;
+                botaoEnviar.textContent = "Registrar chamado";
+            }
+        }
+    });
+
+    // ==============================
+    // FUNÇÕES AUXILIARES
+    // ==============================
+
+    function obterValor(id) {
+        return document.getElementById(id)?.value.trim() || "";
     }
 
-    const chamadoCriado = salvarChamado(dadosChamados);
-    exibirMensagem(
-        `Chamado #${chamadoCriado.id} registrado com sucesso`, "sucesso"
-    );
+    function validarCampos(dados) {
+        return Boolean(
+            dados.nome &&
+            dados.setor &&
+            dados.categoria &&
+            dados.prioridade &&
+            dados.descricao
+        );
+    }
 
-    formChamado.request();
+    function validarAnexo(arquivo) {
+        if (!TIPOS_PERMITIDOS.includes(arquivo.type)) {
+            return "Formato não permitido. Utilize PNG, JPG, WEBP ou PDF.";
+        }
 
+        if (arquivo.size > LIMITE_ANEXO) {
+            return "O arquivo ultrapassa o limite de 1 MB. Escolha um arquivo menor.";
+        }
+
+        return null;
+    }
+
+    function converterArquivoBase64(arquivo) {
+        return new Promise((resolve, reject) => {
+            const leitor = new FileReader();
+
+            leitor.onload = () => {
+                resolve({
+                    nome: arquivo.name,
+                    tipo: arquivo.type,
+                    tamanho: arquivo.size,
+                    dados: leitor.result
+                });
+            };
+
+            leitor.onerror = () => {
+                reject(
+                    new Error("Não foi possível ler o arquivo anexado.")
+                );
+            };
+
+            leitor.readAsDataURL(arquivo);
+        });
+    }
+
+    function exibirMensagem(texto, tipo) {
+        if (!mensagem) return;
+
+        mensagem.textContent = texto;
+        mensagem.className = `mensagem-status ${tipo}`;
+    }
+
+    function exibirInformacaoAnexo(texto, tipo) {
+        if (!infoAnexo) return;
+
+        infoAnexo.textContent = texto;
+        infoAnexo.className = `ajuda texto-${tipo}`;
+    }
+
+    function limparInformacaoAnexo() {
+        if (!infoAnexo) return;
+
+        infoAnexo.textContent = "";
+        infoAnexo.className = "ajuda";
+    }
 });
-
-/**
- *  Verifica se todos os campos obrigatorios foram preenchidos.
-* @param {object} dados
-* @retunrs {boolean}
- */
-
-function ValidarDadosChamados(dados) {
-    return (
-        dados.nome !== "" &&
-        dados.setor !== "" &&
-        dados.categoria !== "" &&
-        dados.prioridade !== "" &&
-        dados.descricao !== ""
-    )
-}
-
-/**
- * Exibe uma mensagem de status para o usuario (sucesso ou erro).
- * @param {string} texto
- * @param {"sucesso" | "erro"} tipo
- */
-
-function exibirMensagem(texto, tipo) {
-    mensagemStatus.textContent = texto;
-    mensagemStatus.className = "mensagem-status" + tipo;
-
-    /**
-     * Formata uma data ISO (dataCriacao) para o padrap dd/MM/yyyy HH:mm
-     * @param {string} dataIso
-     * @returns {string}
-     */
-
-    function FormatarData(dataIso) {
-        const data = new Date(dataIso);
-        const dia = String(data.getDate()).padStart(2, "0");
-        const mes = String(data.getMonth() + 1).padStart(2, "0");
-        const ano = data.getFullYear();
-        const horas = String(data.getHours()).padStart(2, "0");
-        const minutos = String(data.getMinutes()).padStart(2, "0");
-        return `${dia}/${mes}/${ano} ${horas}:${minutos}`;
-    }
-}
