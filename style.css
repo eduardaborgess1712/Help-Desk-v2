@@ -1,3 +1,4 @@
+
 :root {
     --fundo: #f8fafc;
     --superficie: #ffffff;
@@ -983,4 +984,135 @@ textarea::placeholder {
     .cartao-chamado {
         padding: 17px;
     }
+}
+
+/* Commit 10: refinamento da tela de chamados e indicadores */
+.cabecalho-lista {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.painel-contadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.contador {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(115, 183, 181, .25);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(231,248,245,.88));
+    box-shadow: 0 8px 22px rgba(28, 92, 96, .07);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.contador:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 27px rgba(28, 92, 96, .12);
+}
+
+.contador::after {
+    content: "";
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    right: -28px;
+    top: -30px;
+    border-radius: 50%;
+    background: rgba(76, 194, 177, .12);
+}
+
+.contador-total { border-top: 3px solid #69b9c7; }
+.contador-aberto { border-top: 3px solid #e3b85f; }
+.contador-andamento { border-top: 3px solid #8194d5; }
+.contador-resolvido { border-top: 3px solid #58b99b; }
+
+.filtros {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 15px;
+    margin: 18px 0 22px;
+    border: 1px solid rgba(115, 183, 181, .22);
+    border-radius: 15px;
+    background: rgba(239, 250, 248, .72);
+}
+
+.lista-chamados {
+    display: grid;
+    gap: 16px;
+}
+
+.cartao-chamado {
+    border: 1px solid rgba(111, 174, 174, .25);
+    border-radius: 17px;
+    background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(245,251,250,.96));
+    box-shadow: 0 7px 22px rgba(25, 81, 87, .06);
+}
+
+.cartao-chamado-topo,
+.detalhes-chamado,
+.rodape-chamado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.numero-chamado {
+    color: #238f89;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
+.titulo-chamado {
+    color: #24565b;
+    line-height: 1.4;
+}
+
+.descricao-chamado {
+    color: #607b7e;
+    line-height: 1.65;
+}
+
+.badge-status,
+.badge-prioridade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(100, 160, 160, .18);
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.controle-status {
+    max-width: 220px;
+}
+
+.mensagem-vazia {
+    padding: 34px 20px;
+    border: 1px dashed rgba(90, 160, 157, .4);
+    border-radius: 16px;
+    background: rgba(238, 249, 247, .65);
+    color: #668184;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .painel-contadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .filtros { align-items: stretch; }
+    .filtros > * { width: 100%; }
+    .cartao-chamado-topo,
+    .detalhes-chamado,
+    .rodape-chamado { align-items: flex-start; }
 }
