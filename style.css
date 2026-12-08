@@ -583,3 +583,74 @@ input[type="file"] {
         font-size: 25px;
     }
 }
+
+
+/* Tela de autenticação */
+.pagina-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--fundo);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.login-cartao {
+    padding: 36px;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    box-shadow: var(--sombra);
+}
+
+.login-cartao h1 span {
+    color: var(--azul-escuro);
+}
+
+.login-cartao .subtitulo {
+    margin-bottom: 26px;
+}
+
+.login-alternativa {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 22px;
+    color: var(--tinta-suave);
+    font-size: 13px;
+}
+
+.login-alternativa button {
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--azul-escuro);
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.login-alternativa button:hover {
+    text-decoration: underline;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .login-cartao {
+        padding: 26px 20px;
+    }
+}
+/* Garante que formulários ocultos realmente desapareçam */
+form[hidden] {
+    display: none !important;
+}

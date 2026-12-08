@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f766e">
+    <title>Login | Help Desk Escolar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-login">
+    <main class="login-container">
+        <section class="login-cartao">
+            <div class="eyebrow">SUPORTE E TECNOLOGIA</div>
+            <h1>Help Desk <span>Escolar</span></h1>
+            <p class="subtitulo" id="texto-login">
+                Entre com sua conta para acessar o sistema.
+            </p>
+
+            <form id="form-login">
+                <div class="campo">
+                    <label for="email-login">E-mail</label>
+                    <input type="email" id="email-login" required
+                        autocomplete="email" placeholder="seuemail@exemplo.com">
+                </div>
+
+                <div class="campo">
+                    <label for="senha-login">Senha</label>
+                    <input type="password" id="senha-login" required
+                        autocomplete="current-password" placeholder="Sua senha">
+                </div>
+
+                <button class="botao-principal" type="submit">
+                    Entrar
+                </button>
+            </form>
+
+            <form id="form-cadastro" hidden>
+                <div class="campo">
+                    <label for="nome-cadastro">Nome completo</label>
+                    <input type="text" id="nome-cadastro" required
+                        autocomplete="name" placeholder="Seu nome">
+                </div>
+
+                <div class="campo">
+                    <label for="tipo-cadastro">Perfil</label>
+                    <select id="tipo-cadastro" required>
+                        <option value="">Selecione</option>
+                        <option value="aluno">Aluno</option>
+                        <option value="professor">Professor</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="email-cadastro">E-mail</label>
+                    <input type="email" id="email-cadastro" required
+                        autocomplete="email" placeholder="seuemail@exemplo.com">
+                </div>
+
+                <div class="campo">
+                    <label for="senha-cadastro">Senha</label>
+                    <input type="password" id="senha-cadastro" required
+                        minlength="6" autocomplete="new-password"
+                        placeholder="Mínimo de 6 caracteres">
+                </div>
+
+                <button class="botao-principal" type="submit">
+                    Criar conta
+                </button>
+            </form>
+
+            <p id="mensagem-auth" class="mensagem-status" role="status"
+                aria-live="polite"></p>
+
+            <div class="login-alternativa">
+                <span id="texto-alternativa">Ainda não tem uma conta?</span>
+                <button type="button" id="alternar-formulario">
+                    Criar conta
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

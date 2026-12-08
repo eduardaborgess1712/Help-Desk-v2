@@ -1,136 +1,11 @@
-
 /**
  * storage.js
- * Persistência local, perfis e regras de acesso do Help Desk Escolar.
+ * Persistência dos chamados no Supabase e leitura do perfil autenticado.
  */
 
-const CHAVE_STORAGE = "chamados_proj2";
-const CHAVE_PERFIL = "helpdesk_perfil_ativo";
-
-const STATUS_DISPONIVEIS = [
-    "Aberto",
-    "Em andamento",
-    "Resolvido"
-];
-
-const PERFIS_DISPONIVEIS = [
-    "Aluno",
-    "Professor",
-    "Gestão"
-];
-
-// ==============================
-// PERSISTÊNCIA DOS CHAMADOS
-// ==============================
-
-function listarChamados() {
-    const dados = localStorage.getItem(CHAVE_STORAGE);
-
-    if (!dados) return [];
-
-    const chamados = JSON.parse(dados);
-
-    if (!Array.isArray(chamados)) {
-        throw new TypeError("Os dados armazenados de chamados devem ser uma lista.");
-    }
-
-    return chamados;
-}
-
-function salvarListaCompleta(chamados) {
-    if (!Array.isArray(chamados)) {
-        throw new TypeError("A lista de chamados deve ser um array.");
-    }
-
-    try {
-        localStorage.setItem(
-            CHAVE_STORAGE,
-            JSON.stringify(chamados)
-        );
-
-        window.dispatchEvent(
-            new CustomEvent("chamados:atualizados")
-        );
-    } catch (erro) {
-        if (
-            erro.name === "QuotaExceededError" ||
-            erro.name === "NS_ERROR_DOM_QUOTA_REACHED"
-        ) {
-            throw new Error(
-                "O armazenamento está cheio. Remova anexos antigos ou grandes."
-            );
-        }
-
-        throw erro;
-    }
-}
-
-function gerarNovoId() {
-    return listarChamados().reduce((maior, chamado) => {
-        const id = Number(chamado?.id);
-
-        return Number.isSafeInteger(id) && id > maior
-            ? id
-            : maior;
-    }, 0) + 1;
-}
-
-function salvarChamado(dados) {
-    if (!dados || typeof dados !== "object") {
-        throw new TypeError("Dados do chamado inválidos.");
-    }
-
-    const chamados = listarChamados();
-
-    const novoChamado = {
-        id: gerarNovoId(),
-        nome: String(dados.nome || "").trim(),
-        setor: String(dados.setor || "").trim(),
-        categoria: String(dados.categoria || ""),
-        prioridade: String(dados.prioridade || ""),
-        descricao: String(dados.descricao || "").trim(),
-        status: "Aberto",
-        dataCriacao: new Date().toISOString(),
-        anexo: dados.anexo || null
-    };
-
-    chamados.push(novoChamado);
-    salvarListaCompleta(chamados);
-
-    return novoChamado;
-}
-
-// ==============================
-// CONTROLE DE STATUS
-// ==============================
-
-function atualizarStatus(id, novoStatus) {
-    if (!STATUS_DISPONIVEIS.includes(novoStatus)) {
-        return false;
-    }
-
-    if (!podeGerenciarChamados()) {
-        return false;
-    }
-
-    const chamados = listarChamados();
-
-    const chamado = chamados.find(
-        item => item && Number(item.id) === Number(id)
-    );
-
-    if (!chamado) return false;
-
-    chamado.status = novoStatus;
-
-    salvarListaCompleta(chamados);
-
-    return true;
-}
-
-// ==============================
-// BUSCA E FILTROS
-// ==============================
+const STATUS_DISPONIVEIS = ["Aberto", "Em andamento", "Resolvido"];
+let perfilAtual = null;
+let chamadosCache = [];
 
 function normalizarTexto(valor) {
     return String(valor || "")
@@ -139,87 +14,180 @@ function normalizarTexto(valor) {
         .toLocaleLowerCase("pt-BR");
 }
 
+function exibirStatus(status) {
+    const valor = normalizarTexto(status);
+    if (valor === "em andamento") return "Em andamento";
+    if (valor === "resolvido") return "Resolvido";
+    return "Aberto";
+}
+
+function exibirPrioridade(prioridade) {
+    const valor = normalizarTexto(prioridade);
+    if (valor === "alta") return "Alta";
+    if (valor === "baixa") return "Baixa";
+    return "Média";
+}
+
+function mapearChamado(registro) {
+    return {
+        id: registro.id,
+        usuario_id: registro.usuario_id,
+        nome: registro.nome || "",
+        setor: registro.setor || "",
+        categoria: registro.categoria || "Geral",
+        prioridade: exibirPrioridade(registro.prioridade),
+        descricao: registro.descricao || "",
+        status: exibirStatus(registro.status),
+        dataCriacao: registro.criado_em,
+        anexo_path: registro.anexo_path || null
+    };
+}
+
+async function inicializarSeletorPerfil() {
+    const { data: { user }, error: erroUsuario } = await supabaseClient.auth.getUser();
+    if (erroUsuario || !user) {
+        window.location.replace("login.html");
+        return false;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("perfis")
+        .select("nome, tipo")
+        .eq("id", user.id)
+        .single();
+
+    if (error || !data) {
+        console.error("Erro ao carregar perfil:", error);
+        alert("Não foi possível carregar seu perfil. Entre novamente no sistema.");
+        await supabaseClient.auth.signOut();
+        window.location.replace("login.html");
+        return false;
+    }
+
+    perfilAtual = {
+        id: user.id,
+        nome: data.nome || user.user_metadata?.nome || "",
+        tipo: normalizarTexto(data.tipo)
+    };
+
+    const seletor = document.getElementById("perfil-ativo");
+    if (seletor) {
+        const nomes = { aluno: "Aluno", professor: "Professor", gestao: "Gestão" };
+        seletor.replaceChildren(new Option(nomes[perfilAtual.tipo] || "Aluno", perfilAtual.tipo));
+        seletor.disabled = true;
+        seletor.setAttribute("aria-label", "Perfil da conta");
+    }
+
+    return true;
+}
+
+function obterPerfilAtual() {
+    return perfilAtual;
+}
+
+function podeGerenciarChamados() {
+    return perfilAtual?.tipo === "gestao";
+}
+
+async function carregarChamados() {
+    const { data, error } = await supabaseClient
+        .from("chamados")
+        .select("id, usuario_id, titulo, descricao, categoria, prioridade, status, criado_em, nome, setor, anexo_path")
+        .order("criado_em", { ascending: false });
+
+    if (error) throw error;
+    chamadosCache = (data || []).map(mapearChamado);
+    return chamadosCache;
+}
+
+function listarChamados() {
+    return chamadosCache.slice();
+}
+
 function filtrarChamados(status = "todos", termoBusca = "") {
     const filtro = normalizarTexto(status || "todos");
     const busca = normalizarTexto(termoBusca);
 
-    return listarChamados().filter(chamado => {
-        if (!chamado || typeof chamado !== "object") {
-            return false;
-        }
-
-        const statusAtual = normalizarTexto(
-            chamado.status || "Aberto"
-        );
-
-        const statusOk =
-            filtro === "todos" || statusAtual === filtro;
-
-        const campos = [
-            chamado.nome,
-            chamado.setor,
-            chamado.categoria,
-            chamado.descricao
-        ];
-
-        const buscaOk =
-            !busca ||
-            campos.some(campo =>
-                normalizarTexto(campo).includes(busca)
-            );
-
+    return chamadosCache.filter(chamado => {
+        const statusOk = filtro === "todos" || normalizarTexto(chamado.status) === filtro;
+        const campos = [chamado.nome, chamado.setor, chamado.categoria, chamado.descricao];
+        const buscaOk = !busca || campos.some(campo => normalizarTexto(campo).includes(busca));
         return statusOk && buscaOk;
     });
 }
 
-function filtrarPorStatus(status) {
-    return filtrarChamados(status);
-}
+async function salvarChamado(dados) {
+    const { data: { user }, error: erroUsuario } = await supabaseClient.auth.getUser();
+    if (erroUsuario || !user) throw new Error("Sua sessão expirou. Entre novamente.");
 
-// ==============================
-// CONTROLE DE PERFIS
-// ==============================
-
-function obterPerfilAtivo() {
-    const perfil = localStorage.getItem(CHAVE_PERFIL) || "Aluno";
-
-    return PERFIS_DISPONIVEIS.includes(perfil)
-        ? perfil
-        : "Aluno";
-}
-
-function definirPerfilAtivo(perfil) {
-    if (!PERFIS_DISPONIVEIS.includes(perfil)) {
-        return;
+    let anexoPath = null;
+    if (dados.arquivo) {
+        const arquivo = dados.arquivo;
+        const extensao = (arquivo.name.split(".").pop() || "arquivo").toLowerCase().replace(/[^a-z0-9]/g, "");
+        anexoPath = `${user.id}/${crypto.randomUUID()}.${extensao}`;
+        const { error: erroUpload } = await supabaseClient.storage
+            .from("chamados-anexos")
+            .upload(anexoPath, arquivo, { contentType: arquivo.type, upsert: false });
+        if (erroUpload) throw erroUpload;
     }
 
-    localStorage.setItem(CHAVE_PERFIL, perfil);
+    const registro = {
+        usuario_id: user.id,
+        titulo: dados.categoria,
+        nome: dados.nome,
+        setor: dados.setor,
+        categoria: dados.categoria,
+        prioridade: normalizarTexto(dados.prioridade),
+        descricao: dados.descricao,
+        status: "aberto",
+        anexo_path: anexoPath
+    };
 
-    window.dispatchEvent(
-        new CustomEvent("perfil:alterado", {
-            detail: { perfil }
-        })
-    );
-}
+    const { data, error } = await supabaseClient
+        .from("chamados")
+        .insert(registro)
+        .select("id, usuario_id, titulo, descricao, categoria, prioridade, status, criado_em, nome, setor, anexo_path")
+        .single();
 
-function podeGerenciarChamados() {
-    return obterPerfilAtivo() === "Gestão";
-}
-
-function inicializarSeletorPerfil() {
-    const seletor = document.getElementById("perfil-ativo");
-
-    if (!seletor) return;
-
-    seletor.value = obterPerfilAtivo();
-
-    seletor.addEventListener("change", () => {
-        definirPerfilAtivo(seletor.value);
-    });
-
-    window.addEventListener("storage", evento => {
-        if (evento.key === CHAVE_PERFIL) {
-            seletor.value = obterPerfilAtivo();
+    if (error) {
+        if (anexoPath) {
+            await supabaseClient.storage.from("chamados-anexos").remove([anexoPath]);
         }
-    });
+        throw error;
+    }
+
+    const novoChamado = mapearChamado(data);
+    chamadosCache.unshift(novoChamado);
+    window.dispatchEvent(new CustomEvent("chamados:atualizados"));
+    return novoChamado;
+}
+
+async function atualizarStatus(id, novoStatus) {
+    if (!podeGerenciarChamados() || !STATUS_DISPONIVEIS.includes(novoStatus)) return false;
+
+    const statusBanco = normalizarTexto(novoStatus);
+    const { data, error } = await supabaseClient
+        .from("chamados")
+        .update({ status: statusBanco })
+        .eq("id", id)
+        .select("id, usuario_id, titulo, descricao, categoria, prioridade, status, criado_em, nome, setor, anexo_path")
+        .single();
+
+    if (error) throw error;
+    const atualizado = mapearChamado(data);
+    chamadosCache = chamadosCache.map(item => item.id === atualizado.id ? atualizado : item);
+    window.dispatchEvent(new CustomEvent("chamados:atualizados"));
+    return true;
+}
+
+async function obterUrlAnexo(caminho) {
+    if (!caminho) return null;
+    const { data, error } = await supabaseClient.storage
+        .from("chamados-anexos")
+        .createSignedUrl(caminho, 3600);
+    if (error) {
+        console.error("Erro ao abrir anexo:", error);
+        return null;
+    }
+    return data.signedUrl;
 }
