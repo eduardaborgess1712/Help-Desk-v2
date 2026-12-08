@@ -242,6 +242,14 @@ input[type="file"] {
     transform: none;
 }
 
+.botao-sair {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 9px 14px;
+    font-size: 12px;
+}
+
 .mensagem-status {
     min-height: 20px;
     margin: 14px 0 0;
