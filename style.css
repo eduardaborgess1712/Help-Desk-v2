@@ -1273,3 +1273,83 @@ textarea::placeholder {
         grid-template-columns: 1fr;
     }
 }
+
+/* COMMIT 12: microinteracoes e brilho sutil da identidade aurora */
+@keyframes auroraEntrada {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes auroraPulso {
+    0%, 100% { box-shadow: 0 0 0 rgba(90, 220, 205, 0); }
+    50% { box-shadow: 0 0 18px rgba(90, 220, 205, 0.13); }
+}
+
+main,
+.conteudo-principal,
+.container {
+    animation: auroraEntrada 450ms ease-out both;
+}
+
+.cartao,
+.login-cartao,
+.cartao-chamado,
+.contador {
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.cartao:hover,
+.login-cartao:hover,
+.cartao-chamado:hover,
+.contador:hover {
+    transform: translateY(-3px);
+    border-color: rgba(111, 231, 216, 0.38);
+    box-shadow: 0 12px 30px rgba(4, 20, 35, 0.22), 0 0 16px rgba(80, 220, 205, 0.08);
+}
+
+button,
+.botao-principal,
+.botao-sair,
+.topo-nav a {
+    transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+button:hover,
+.botao-principal:hover,
+.botao-sair:hover,
+.topo-nav a:hover {
+    filter: brightness(1.08);
+}
+
+button:active,
+.botao-principal:active,
+.botao-sair:active,
+.topo-nav a:active {
+    transform: scale(0.98);
+}
+
+input,
+select,
+textarea {
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid rgba(111, 231, 216, 0.85);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
