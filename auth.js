@@ -5,8 +5,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const mensagem = document.getElementById("mensagem-auth");
     const textoLogin = document.getElementById("texto-login");
     const textoAlternativa = document.getElementById("texto-alternativa");
+    const tipoCadastro = document.getElementById("tipo-cadastro");
+    const campoCodigoGestao = document.getElementById("campo-codigo-gestao");
+    const codigoGestao = document.getElementById("codigo-gestao");
 
-    if (!formLogin || !formCadastro) return;
+    if (!formLogin || !formCadastro || typeof supabaseClient === "undefined") return;
 
     function mostrarMensagem(texto, tipo = "erro") {
         mensagem.textContent = texto;
@@ -15,6 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function alternarFormulario() {
         const cadastroAtivo = formCadastro.hidden;
+
         formLogin.hidden = cadastroAtivo;
         formCadastro.hidden = !cadastroAtivo;
 
@@ -33,7 +37,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         mensagem.textContent = "";
     }
 
+    function atualizarCampoCodigo() {
+        const gestaoSelecionada = tipoCadastro.value === "gestao";
+        campoCodigoGestao.hidden = !gestaoSelecionada;
+        codigoGestao.required = gestaoSelecionada;
+
+        if (!gestaoSelecionada) {
+            codigoGestao.value = "";
+        }
+    }
+
     botaoAlternar.addEventListener("click", alternarFormulario);
+    tipoCadastro.addEventListener("change", atualizarCampoCodigo);
+    atualizarCampoCodigo();
 
     const { data: { session }, error: erroSessao } =
         await supabaseClient.auth.getSession();
@@ -70,6 +86,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
+        mostrarMensagem("Login realizado! Redirecionando...", "sucesso");
         window.location.replace("index.html");
     });
 
@@ -79,10 +96,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         const nome = document.getElementById("nome-cadastro").value.trim();
         const email = document.getElementById("email-cadastro").value.trim();
         const senha = document.getElementById("senha-cadastro").value;
-        const tipo = document.getElementById("tipo-cadastro").value;
+        const tipo = tipoCadastro.value;
+        const codigo = codigoGestao.value.trim();
 
-        if (!nome || !tipo) {
-            mostrarMensagem("Preencha seu nome e selecione seu perfil.");
+        if (!nome) {
+            mostrarMensagem("Informe seu nome.");
+            return;
+        }
+
+        if (tipo === "gestao" && !/^\d{9}$/.test(codigo)) {
+            mostrarMensagem("Digite o código de Gestão com 9 números.");
             return;
         }
 
@@ -90,12 +113,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         botao.disabled = true;
         botao.textContent = "Criando conta...";
 
+        const dadosCadastro = { nome, tipo };
+        if (tipo === "gestao") {
+            dadosCadastro.codigo_gestao = codigo;
+        }
+
         const { data, error } = await supabaseClient.auth.signUp({
             email,
             password: senha,
             options: {
-                data: { nome, tipo },
-                emailRedirectTo: `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, "login.html")}`
+                data: dadosCadastro
             }
         });
 
@@ -103,15 +130,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         botao.textContent = "Criar conta";
 
         if (error) {
-            mostrarMensagem(error.message);
+            const erro = (error.message || "").toLowerCase();
+
+            if (tipo === "gestao" && !erro.includes("already")) {
+                mostrarMensagem("Código de Gestão inválido ou não foi possível concluir o cadastro.");
+            } else if (erro.includes("already")) {
+                mostrarMensagem("Este e-mail já possui uma conta.");
+            } else {
+                mostrarMensagem(error.message);
+            }
             return;
         }
 
         if (data.session) {
+            mostrarMensagem("Conta criada! Redirecionando...", "sucesso");
             window.location.replace("index.html");
         } else {
             mostrarMensagem(
-                "Conta criada! Confirme seu e-mail e depois entre no sistema.",
+                "Conta criada! Confira seu e-mail para confirmar o cadastro.",
                 "sucesso"
             );
         }

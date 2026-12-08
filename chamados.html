@@ -67,7 +67,11 @@
     <script src="chamados.js"></script>
     <script>
         if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(erro => console.warn("Service Worker:", erro)));
+            window.addEventListener("load", () => {
+                navigator.serviceWorker
+                    .register("./sw.js")
+                    .catch(erro => console.warn("Service Worker:", erro));
+            });
         }
     </script>
 </body>

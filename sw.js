@@ -1,6 +1,6 @@
 /** Service Worker: atualiza os arquivos do Help Desk e mantém o app instalável. */
 const CACHE_PREFIX = "help-desk-escolar-";
-const CACHE_NAME = `${CACHE_PREFIX}v4`;
+const CACHE_NAME = `${CACHE_PREFIX}v5`;
 const ARQUIVOS_CACHE = [
     "./",
     "./index.html",
