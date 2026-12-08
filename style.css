@@ -1116,3 +1116,160 @@ textarea::placeholder {
     .detalhes-chamado,
     .rodape-chamado { align-items: flex-start; }
 }
+
+/* COMMIT 11: ajustes de responsividade */
+@media (max-width: 700px) {
+    .topo-conteudo {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .topo-marca {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .topo-nav {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .topo-nav a {
+        padding: 9px 12px;
+    }
+
+    .perfil-controle {
+        width: 100%;
+    }
+
+    .perfil-controle select {
+        width: 100%;
+    }
+
+    .cabecalho-lista {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .cabecalho-lista > * {
+        max-width: 100%;
+    }
+
+    .cartao,
+    .login-cartao {
+        width: 100%;
+        padding: 22px;
+    }
+
+    .filtros {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filtros input,
+    .filtros select,
+    .filtros button {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
+    }
+
+    main,
+    .conteudo-principal,
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .topo {
+        padding: 16px 14px;
+    }
+
+    .topo-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .topo-nav a {
+        text-align: center;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .painel-contadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .contador {
+        min-width: 0;
+        padding: 14px 10px;
+    }
+
+    .contador strong {
+        font-size: 1.45rem;
+    }
+
+    .cartao,
+    .login-cartao,
+    .cartao-chamado {
+        padding: 17px;
+        border-radius: 15px;
+    }
+
+    .cartao-chamado-topo,
+    .detalhes-chamado,
+    .rodape-chamado {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .badge-status,
+    .badge-prioridade {
+        align-self: flex-start;
+    }
+
+    .controle-status,
+    .controle-status select,
+    .botao-principal,
+    .botao-sair {
+        width: 100%;
+        max-width: none;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+        max-width: 100%;
+        font-size: 16px;
+    }
+
+    .rodape-site {
+        padding: 18px 14px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 350px) {
+    .painel-contadores {
+        grid-template-columns: 1fr;
+    }
+
+    .topo-nav {
+        grid-template-columns: 1fr;
+    }
+}
