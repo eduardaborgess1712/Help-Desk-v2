@@ -1353,3 +1353,76 @@ a:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* COMMIT 13: acabamento final, acessibilidade e consistencia visual */
+:root {
+    color-scheme: light;
+    --aurora-borda: rgba(105, 185, 177, .28);
+    --aurora-foco: rgba(49, 188, 174, .2);
+}
+
+::selection {
+    color: #123b43;
+    background: rgba(91, 218, 195, .28);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
+}
+
+.cartao,
+.login-cartao,
+.cartao-chamado,
+.contador,
+.filtros {
+    border-color: var(--aurora-borda);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled,
+button:disabled {
+    cursor: not-allowed;
+    opacity: .62;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline-color: #159f91;
+    box-shadow: 0 0 0 3px var(--aurora-foco);
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--aurora-borda);
+}
+
+@media (max-width: 700px) {
+    .topo-conteudo {
+        flex-wrap: wrap;
+        row-gap: 12px;
+    }
+
+    .perfil-controle {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
