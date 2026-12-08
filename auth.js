@@ -104,8 +104,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        if (tipo === "gestao" && !/^\d{9}$/.test(codigo)) {
-            mostrarMensagem("Digite o código de Gestão com 9 números.");
+        if (tipo === "gestao" && !codigo) {
+            mostrarMensagem("Informe o código de Gestão.");
             return;
         }
 
@@ -133,7 +133,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             const erro = (error.message || "").toLowerCase();
 
             if (tipo === "gestao" && !erro.includes("already")) {
-                mostrarMensagem("Código de Gestão inválido ou não foi possível concluir o cadastro.");
+                if (erro.includes("não configurado no supabase vault")) {
+                    mostrarMensagem("Cadastro de Gestão indisponível: o código não foi configurado no servidor.");
+                } else {
+                    mostrarMensagem("Código de Gestão inválido.");
+                }
             } else if (erro.includes("already")) {
                 mostrarMensagem("Este e-mail já possui uma conta.");
             } else {
