@@ -874,3 +874,113 @@ textarea:focus {
         font-size: 12px;
     }
 }
+
+/* COMMIT 9 - CARDS, FORMULARIOS E BOTOES */
+.cartao,
+.login-cartao,
+.cartao-chamado,
+.contador,
+.filtros {
+    border: 1px solid rgba(104, 183, 174, .34);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(241,252,250,.94));
+    box-shadow: 0 12px 30px rgba(24, 91, 91, .07);
+}
+
+.cartao-chamado {
+    position: relative;
+    overflow: hidden;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.cartao-chamado::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: linear-gradient(180deg, #48d6b2, #7f8de0, #70c8dc);
+    opacity: .8;
+}
+
+.cartao-chamado:hover {
+    transform: translateY(-3px);
+    border-color: rgba(66, 183, 166, .55);
+    box-shadow: 0 16px 34px rgba(24, 91, 91, .12);
+}
+
+.campo {
+    margin-bottom: 21px;
+}
+
+label {
+    color: #285b60;
+    letter-spacing: .1px;
+}
+
+input,
+select,
+textarea {
+    border: 1px solid rgba(112, 166, 169, .38);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .88);
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+    border-color: rgba(63, 173, 160, .65);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #36bca9;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(54, 188, 169, .13);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9aafb1;
+}
+
+.botao-principal {
+    min-height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #087f83, #20aa98 58%, #638fc9);
+    box-shadow: 0 8px 20px rgba(20, 151, 139, .2);
+    letter-spacing: .15px;
+}
+
+.botao-principal:hover {
+    background: linear-gradient(110deg, #066d72, #168f83 58%, #527bb2);
+    box-shadow: 0 11px 24px rgba(20, 151, 139, .25);
+    transform: translateY(-2px);
+}
+
+.botao-principal:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(20, 151, 139, .16);
+}
+
+.botao-sair {
+    border-radius: 10px;
+}
+
+.badge-status,
+.badge-prioridade {
+    padding: 6px 10px;
+    letter-spacing: .15px;
+}
+
+@media (max-width: 600px) {
+    .campo-duplo {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .cartao-chamado {
+        padding: 17px;
+    }
+}
