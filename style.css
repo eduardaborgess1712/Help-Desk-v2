@@ -767,3 +767,110 @@ textarea:focus {
         to { opacity: 1; transform: translateY(0); }
     }
 }
+
+/* COMMIT 8 - REFINO DO CABEÇALHO E DA NAVEGAÇÃO */
+.topo {
+    position: relative;
+    isolation: isolate;
+    background: rgba(250, 255, 254, .91);
+    border-bottom: 1px solid rgba(93, 178, 169, .32);
+    box-shadow: 0 8px 28px rgba(20, 91, 91, .07);
+    backdrop-filter: blur(14px);
+}
+
+.topo::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #55d6bd 24%, #8b8be8 70%, transparent);
+    opacity: .75;
+}
+
+.topo-conteudo {
+    min-height: 76px;
+    gap: 34px;
+}
+
+.topo-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 20px;
+    letter-spacing: -.8px;
+    transition: color .2s ease, transform .2s ease;
+}
+
+.topo-marca:hover {
+    color: #087f83;
+    transform: translateY(-1px);
+}
+
+.topo-marca span {
+    background: linear-gradient(100deg, #159f91, #777bd0);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.topo-nav {
+    gap: 8px;
+}
+
+.topo-nav a {
+    position: relative;
+    padding: 10px 13px;
+    border: 0;
+    border-radius: 10px;
+    color: #607b82;
+    font-size: 13px;
+    font-weight: 650;
+    transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.topo-nav a:hover {
+    color: #087f83;
+    background: rgba(69, 198, 176, .11);
+    transform: translateY(-1px);
+}
+
+.topo-nav a.ativo {
+    color: #087f83;
+    background: linear-gradient(110deg, rgba(70, 205, 177, .16), rgba(133, 132, 221, .12));
+    border: 0;
+}
+
+.topo-nav a.ativo::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #39c6a9, #8585dc);
+}
+
+.perfil-controle select {
+    border-color: rgba(110, 174, 171, .38);
+    background-color: rgba(255, 255, 255, .82);
+}
+
+@media (max-width: 700px) {
+    .topo-conteudo {
+        gap: 12px;
+        min-height: auto;
+    }
+
+    .topo-nav {
+        gap: 4px;
+    }
+
+    .topo-nav a {
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+}
