@@ -35,12 +35,12 @@
             <form id="form-chamado" novalidate>
                 <div class="campo">
                     <label for="nome">Nome do solicitante</label>
-                    <input type="text" id="nome" name="nome" placeholder="Ex.: João Silva" autocomplete="name" required>
+                    <input type="text" id="nome" name="nome" placeholder="Ex.: João Silva" autocomplete="name" minlength="3" maxlength="100" required>
                 </div>
                 <div class="campo-duplo">
                     <div class="campo">
                         <label for="setor">Setor / Local</label>
-                        <input type="text" id="setor" name="setor" placeholder="Ex.: Sala 12, Laboratório 2" required>
+                        <input type="text" id="setor" name="setor" placeholder="Ex.: Sala 12, Laboratório 2" minlength="2" maxlength="100" required>
                     </div>
                     <div class="campo">
                         <label for="categoria">Categoria</label>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="campo">
                     <label for="descricao">Descrição do problema</label>
-                    <textarea id="descricao" name="descricao" rows="5" placeholder="Explique com detalhes o que está acontecendo." required></textarea>
+                    <textarea id="descricao" name="descricao" rows="5" placeholder="Explique com detalhes o que está acontecendo." minlength="10" maxlength="1000" required></textarea>
                 </div>
                 <div class="campo">
                     <label for="anexo">Anexo <span class="texto-opcional">(opcional)</span></label>
