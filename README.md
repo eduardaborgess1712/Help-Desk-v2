@@ -10,9 +10,9 @@ O sistema permite que alunos e professores registrem chamados, acompanhem seu an
 
 ## 2. Integrantes
 
-- Emanuely Souza
+- Emanuelly Souza
 - Eduarda Borges
-- Sara
+- Sara Luiza 
 
 ## 3. Objetivos
 
